@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | Swastik Jain & Co.</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#f4f3f0}
+/* Login */
+.login-screen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:9999;padding:2rem}
+.login-box{background:#fff;border-radius:12px;padding:3rem;width:100%;max-width:400px;box-shadow:var(--sh-lg);text-align:center}
+.login-box h1{font-family:var(--serif);font-size:2.2rem;color:var(--navy);margin-bottom:.3rem}
+.login-box .login-sub{font-size:.85rem;color:var(--text-muted);margin-bottom:2rem}
+.login-box input{width:100%;padding:.85rem 1rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--sans);font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:.9rem;color:var(--navy)}
+.login-box input:focus{outline:none;border-color:var(--violet)}
+.login-err{font-size:.8rem;color:var(--danger);margin-bottom:.8rem;display:none}
+/* Layout */
+.admin-body{padding-top:80px;display:none}
+.admin-wrap-inner{max-width:1200px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:1rem}
+.admin-header h1{font-family:var(--serif);font-size:2rem;color:var(--navy)}
+.admin-hlinks{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.admin-hlinks a{font-size:.8rem;color:var(--text-muted);transition:color .2s}
+.admin-hlinks a:hover{color:var(--violet)}
+/* Stats */
+.admin-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.astat{background:#fff;border:1px solid var(--border);padding:1.4rem;border-radius:8px;text-align:center}
+.astat-num{font-family:var(--serif);font-size:2.4rem;color:var(--navy)}
+.astat-label{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);margin-top:.3rem}
+/* Tabs */
+.admin-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:2rem;overflow-x:auto}
+.a-tab{padding:.65rem 1.3rem;border:none;background:none;cursor:pointer;font-family:var(--sans);font-size:.79rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.a-tab.active{color:var(--violet);border-bottom-color:var(--violet)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+/* Form card */
+.admin-form-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:2rem;margin-bottom:1.5rem}
+.admin-form-card h3{font-family:var(--serif);font-size:1.3rem;color:var(--navy);margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.admin-form-card label{display:block;font-size:.73rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.4rem}
+.admin-form-card input,.admin-form-card select{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border);background:#fafafa;font-family:var(--sans);font-size:.92rem;color:var(--navy);border-radius:var(--r);box-sizing:border-box;transition:border-color .2s;margin-bottom:1.2rem}
+.admin-form-card input:focus,.admin-form-card select:focus{outline:none;border-color:var(--violet);background:#fff}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.admin-form-actions{display:flex;gap:.8rem;align-items:center;padding-top:1.2rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.btn-danger{background:var(--danger);color:#fff;border:none;padding:.65rem 1.2rem;border-radius:var(--r);font-size:.78rem;font-weight:700;cursor:pointer;transition:opacity .2s;font-family:var(--sans)}
+.btn-danger:hover{opacity:.85}
+.btn-danger:disabled{opacity:.4;cursor:not-allowed}
+/* Editor */
+.editor-toolbar{display:flex;gap:.3rem;flex-wrap:wrap;padding:.5rem .6rem;background:var(--bg-light);border:1.5px solid var(--border);border-bottom:none;border-radius:var(--r) var(--r) 0 0}
+.tb{padding:.28rem .6rem;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:.8rem;border-radius:3px;font-family:var(--sans);transition:all .15s;font-weight:500}
+.tb:hover{background:var(--navy);color:#fff}
+.editor-area{min-height:300px;padding:1rem 1.2rem;border:1.5px solid var(--border);font-family:var(--sans);font-size:.93rem;line-height:1.85;outline:none;border-radius:0 0 var(--r) var(--r);background:#fafafa}
+.editor-area:focus{border-color:var(--violet);background:#fff}
+.editor-area h2{font-family:var(--serif);font-size:1.35rem;font-weight:700;margin:1.5rem 0 .5rem;color:var(--navy)}
+.editor-area h3{font-family:var(--serif);font-size:1.1rem;font-weight:700;margin:1.2rem 0 .4rem;color:var(--navy)}
+/* Article table */
+.admin-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem}
+.admin-panel-head h3{font-family:var(--serif);font-size:1.4rem;color:var(--navy)}
+.admin-table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.admin-table th{background:var(--bg-light);padding:.75rem 1rem;text-align:left;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border)}
+.admin-table td{padding:.85rem 1rem;font-size:.85rem;border-bottom:1px solid var(--bg-warm);vertical-align:middle;color:var(--text-body)}
+.admin-table tr:last-child td{border-bottom:none}
+.admin-table tr:hover td{background:var(--bg-light)}
+.a-badge{display:inline-block;font-size:.67rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.22rem .6rem;border-radius:100px}
+.a-badge.pub{background:#dcfce7;color:#15803d}
+.a-badge.draft{background:#fef9c3;color:#854d0e}
+.a-action-btn{padding:.3rem .7rem;font-size:.73rem;font-weight:600;border:1px solid var(--border);background:#fff;border-radius:4px;cursor:pointer;transition:all .18s;font-family:var(--sans);margin-right:.2rem}
+.a-action-btn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.a-action-btn.danger:hover{background:var(--danger);border-color:var(--danger)}
+/* Photo Upload */
+.photo-current{display:flex;align-items:center;gap:2rem;margin-bottom:1.5rem;padding:1.5rem;background:var(--bg-light);border-radius:8px;flex-wrap:wrap}
+.photo-current-img{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid var(--violet);flex-shrink:0}
+.photo-placeholder-sm{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--navy));display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--serif);font-size:2rem;color:#fff;font-weight:700}
+.photo-current-info h4{font-family:var(--serif);font-size:1.1rem;color:var(--navy);margin-bottom:.3rem}
+.photo-current-info p{font-size:.83rem;color:var(--text-muted);line-height:1.6}
+.photo-upload-zone{border:2px dashed var(--border);border-radius:8px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .3s;position:relative;background:#fff;margin-bottom:1rem}
+.photo-upload-zone:hover,.photo-upload-zone.drag-over{border-color:var(--violet);background:var(--violet-pale)}
+.photo-upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-upload-icon{font-size:2.5rem;margin-bottom:.7rem}
+.photo-preview{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--violet);margin:0 auto 1rem;display:none}
+/* About editor textareas */
+.about-textarea{width:100%;padding:1rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--sans);font-size:.9rem;line-height:1.75;resize:vertical;background:#fafafa;color:var(--navy);transition:border-color .2s;box-sizing:border-box}
+.about-textarea:focus{outline:none;border-color:var(--violet);background:#fff}
+/* Resume section */
+.resume-step-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-bottom:1rem}
+.resume-step-card h3{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem}
+.step-badge{width:26px;height:26px;border-radius:50%;background:var(--violet);color:#fff;font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.resume-step-card p,.resume-step-card li{font-size:.87rem;color:var(--text-muted);line-height:1.75}
+.resume-step-card ul{padding-left:1.2rem;margin-top:.5rem}
+.resume-step-card li{list-style:disc;margin-bottom:.35rem}
+code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;border-radius:3px;font-size:.8rem;font-family:monospace}
+/* Setup banner */
+.setup-banner{background:#fef3cd;border:1px solid #f6c344;padding:1rem 1.5rem;border-radius:8px;font-size:.84rem;color:#854d0e;margin-bottom:1.5rem;display:none}
+.setup-banner strong{display:block;margin-bottom:.2rem}
+@media(max-width:768px){
+  .admin-stats-row{grid-template-columns:1fr 1fr}
+  .form-row-2,.form-row-3{grid-template-columns:1fr}
+  .photo-current{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:480px){.admin-stats-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--navy));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.3rem;color:#fff;font-weight:700;margin:0 auto 1rem">SJ</div>
+    <h1>Admin Panel</h1>
+    <p class="login-sub">Swastik Jain & Co. — Restricted Access</p>
+    <input type="text" id="adminUser" placeholder="Username" autocomplete="username">
+    <input type="password" id="adminPass" placeholder="Password" autocomplete="current-password">
+    <div class="login-err" id="loginErr">Invalid credentials. Please try again.</div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">Sign In</button>
+    <p style="margin-top:1.5rem;font-size:.74rem;color:var(--text-light)">This page is not publicly linked. For access: caswastikjain11@gmail.com</p>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div class="admin-body" id="dashboard">
+
+<nav class="nav" id="nav" style="background:#fff">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="nav-logo">SJ</div>
+      <div class="nav-brand-text">
+        <div class="nav-name">Swastik Jain <em>&</em> Co.</div>
+        <div class="nav-tagline" style="color:var(--violet)">Admin Panel</div>
+      </div>
+    </a>
+    <div class="admin-hlinks">
+      <a href="index.html" target="_blank">↗ View Site</a>
+      <a href="articles.html" target="_blank">↗ Articles</a>
+      <a href="careers.html" target="_blank">↗ Careers</a>
+      <button class="btn btn-outline" style="padding:.45rem 1rem;font-size:.75rem" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<div class="admin-wrap-inner">
+
+  <div class="admin-header">
+    <h1>Dashboard</h1>
+    <div class="admin-hlinks">
+      <button class="btn btn-outline" style="font-size:.75rem;padding:.5rem 1rem" onclick="refreshAll()">↻ Refresh Data</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="admin-stats-row" id="adminStats">
+    <div class="astat"><div class="astat-num">…</div><div class="astat-label">Published</div></div>
+    <div class="astat"><div class="astat-num">…</div><div class="astat-label">Drafts</div></div>
+    <div class="astat"><div class="astat-num">…</div><div class="astat-label">Categories</div></div>
+    <div class="astat"><div class="astat-num">📎</div><div class="astat-label">Resumes → Email</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="admin-tabs">
+    <button class="a-tab active" onclick="showTab('tabArticles',this)">📝 Articles</button>
+    <button class="a-tab" onclick="showTab('tabAbout',this)">👤 About & Profile</button>
+    <button class="a-tab" onclick="showTab('tabPhoto',this)">📷 Profile Photo</button>
+    <button class="a-tab" onclick="showTab('tabResumes',this)">📎 Resume Inbox</button>
+    <button class="a-tab" onclick="showTab('tabSettings',this)">⚙ Settings</button>
+  </div>
+
+  <!-- ══ TAB: ARTICLES ══ -->
+  <div id="tabArticles" class="tab-pane active">
+    <div class="admin-panel-head">
+      <h3>All Articles</h3>
+      <button class="btn btn-primary" style="font-size:.78rem;padding:.6rem 1.3rem" onclick="openNewEditor()">+ New Article</button>
+    </div>
+    <div id="articleTableWrap">
+      <table class="admin-table">
+        <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="blogTableBody"><tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted)">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- Editor -->
+    <div class="admin-form-card" id="blogEditor" style="display:none;margin-top:2rem">
+      <h3 id="editorHeading">New Article</h3>
+      <input type="hidden" id="editId">
+      <div class="form-row-3">
+        <div><label>Article Title *</label><input type="text" id="blogTitle" placeholder="e.g. 5 Common GST Mistakes to Avoid"></div>
+        <div>
+          <label>Category *</label>
+          <select id="blogCategory">
+            <option>GST</option><option>Income Tax</option><option>Audit & Assurance</option>
+            <option>Accounting</option><option>Business Finance</option><option>Virtual CFO</option>
+            <option>Litigation</option><option>Regulatory Updates</option><option>General</option>
+          </select>
+        </div>
+        <div><label>Publication Date</label><input type="date" id="blogDate"></div>
+      </div>
+      <div style="margin-bottom:1.2rem"><label>Summary / Excerpt *</label><input type="text" id="blogSummary" placeholder="A concise one-line summary shown on listing pages and home page"></div>
+      <div style="margin-bottom:1.2rem">
+        <label>Article Body * <span style="font-size:.7rem;color:var(--text-light);text-transform:none;letter-spacing:0">— select text then click a format button</span></label>
+        <div class="editor-toolbar">
+          <button class="tb" onclick="fmt('bold')"><b>B</b></button>
+          <button class="tb" onclick="fmt('italic')"><i>I</i></button>
+          <button class="tb" onclick="fmt('underline')"><u>U</u></button>
+          <button class="tb" onclick="fmt('insertOrderedList')">1. List</button>
+          <button class="tb" onclick="fmt('insertUnorderedList')">• List</button>
+          <button class="tb" onclick="fmtBlock('h2')">H2</button>
+          <button class="tb" onclick="fmtBlock('h3')">H3</button>
+          <button class="tb" onclick="fmtBlock('blockquote')">Quote</button>
+          <button class="tb" onclick="document.execCommand('insertHorizontalRule',false,null)">— HR</button>
+          <button class="tb" onclick="fmt('removeFormat')">Clear</button>
+        </div>
+        <div id="blogBody" class="editor-area" contenteditable="true" spellcheck="true"></div>
+      </div>
+      <div class="admin-form-actions">
+        <button class="btn btn-primary" onclick="saveArticle('published')" id="publishBtn">Save & Publish</button>
+        <button class="btn btn-outline" onclick="saveArticle('draft')">Save as Draft</button>
+        <button class="btn btn-outline" onclick="closeEditor()">Cancel</button>
+        <button class="btn-danger" id="deleteArticleBtn" onclick="deleteCurrentArticle()" style="display:none">Delete Article</button>
+        <span id="saveStatus" style="font-size:.78rem;color:var(--text-muted)"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: ABOUT & PROFILE ══ -->
+  <div id="tabAbout" class="tab-pane">
+    <div class="admin-form-card">
+      <h3>Edit About Page — CA Profile</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem">Changes here update the public About page instantly (stored in Firestore). Use simple HTML like <code>&lt;p&gt;</code>, <code>&lt;strong&gt;</code> for formatting.</p>
+      <div class="form-row-2" style="margin-bottom:1.2rem">
+        <div><label>CA Name</label><input type="text" id="aboutCaName" placeholder="CA Swastik Jain"></div>
+        <div><label>Firm Name</label><input type="text" id="aboutFirmName" placeholder="Swastik Jain & Co."></div>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <label>CA Bio / Profile Text</label>
+        <p style="font-size:.75rem;color:var(--text-light);margin-bottom:.5rem">Wrap each paragraph in &lt;p&gt;...&lt;/p&gt; tags. You can use &lt;strong&gt; for bold text.</p>
+        <textarea class="about-textarea" id="aboutBio" rows="10" placeholder="<p>CA Swastik Jain is a practicing Chartered Accountant...</p>&#10;<p>Second paragraph...</p>"></textarea>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <label>Firm Overview Text</label>
+        <p style="font-size:.75rem;color:var(--text-light);margin-bottom:.5rem">Shown in the Firm Overview section of the About page.</p>
+        <textarea class="about-textarea" id="aboutFirmOverview" rows="5" placeholder="<p>Swastik Jain & Co. is a Chartered Accountant firm...</p>"></textarea>
+      </div>
+      <div class="admin-form-actions">
+        <button class="btn btn-primary" id="saveAboutBtn" onclick="saveAbout()">Save About Page</button>
+        <span id="aboutStatus" style="font-size:.78rem;color:var(--text-muted)"></span>
+      </div>
+    </div>
+
+    <!-- Preview note -->
+    <div style="background:var(--violet-pale);border:1px solid rgba(91,53,160,.15);border-radius:8px;padding:1.2rem 1.5rem;font-size:.84rem;color:var(--text-muted);line-height:1.65">
+      <strong style="color:var(--violet)">💡 How It Works</strong><br>
+      After saving, the public <a href="about.html" target="_blank" style="color:var(--violet);font-weight:600">About page</a> will automatically display the updated content — no re-uploading needed. Changes are stored in Firebase Firestore and loaded dynamically.
+    </div>
+  </div>
+
+  <!-- ══ TAB: PROFILE PHOTO ══ -->
+  <div id="tabPhoto" class="tab-pane">
+    <div class="admin-form-card">
+      <h3>Profile Photo</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem">Upload or replace your profile photo. It appears on the About page, the Homepage, and the Navigation. Recommended: square image, at least 400×400px, JPG or PNG.</p>
+
+      <!-- Current photo -->
+      <div class="photo-current">
+        <div id="photoCurrentWrap">
+          <div class="photo-placeholder-sm" id="photoPlaceholderSm">SJ</div>
+          <img id="photoCurrentImg" class="photo-current-img" src="" alt="Current photo" style="display:none">
+        </div>
+        <div class="photo-current-info">
+          <h4 id="photoCurrentLabel">No photo uploaded yet</h4>
+          <p>Upload a professional headshot. The photo will be stored securely in Firebase Storage and displayed across all pages automatically.</p>
+          <p style="margin-top:.4rem;font-size:.78rem;color:var(--text-light)">Supported formats: JPG, PNG · Recommended size: min 400×400px · Max file size: 5MB</p>
+        </div>
+      </div>
+
+      <!-- Upload zone -->
+      <div class="photo-upload-zone" id="photoUploadZone">
+        <input type="file" id="photoInput" accept="image/jpeg,image/png,image/jpg" onchange="previewPhoto(this)">
+        <img id="photoPreview" class="photo-preview" alt="Preview">
+        <div class="photo-upload-icon" id="photoUploadIcon">📷</div>
+        <div style="font-size:.9rem;color:var(--text-muted)" id="photoUploadText">
+          <strong style="color:var(--violet)">Click to select photo</strong> or drag &amp; drop<br>
+          <span style="font-size:.78rem">JPG or PNG · Square recommended · Max 5MB</span>
+        </div>
+        <div id="photoFileName" style="font-size:.8rem;color:var(--violet);margin-top:.5rem;font-weight:600"></div>
+      </div>
+
+      <div class="admin-form-actions">
+        <button class="btn btn-primary btn-lg" id="uploadPhotoBtn" onclick="uploadPhoto()" disabled>Upload & Save Photo</button>
+        <span id="photoStatus" style="font-size:.78rem;color:var(--text-muted)"></span>
+      </div>
+    </div>
+
+    <div style="background:var(--violet-pale);border:1px solid rgba(91,53,160,.15);border-radius:8px;padding:1.2rem 1.5rem;font-size:.84rem;color:var(--text-muted);line-height:1.65">
+      <strong style="color:var(--violet)">💡 Photo appears on</strong><br>
+      Once uploaded, the photo automatically appears on: <strong>About page</strong>, <strong>Homepage</strong> (Why Choose Us section), and <strong>Navigation bar</strong>. You can update it any number of times — the new photo replaces the old one instantly.
+    </div>
+  </div>
+
+  <!-- ══ TAB: RESUME INBOX ══ -->
+  <div id="tabResumes" class="tab-pane">
+    <div class="admin-form-card">
+      <h3>📎 Career Applications & Resumes</h3>
+      <p style="font-size:.86rem;color:var(--text-muted);margin-bottom:1.8rem">When candidates apply via the Careers page, their details and resume are sent to your email and stored in Formspree. Follow the steps below to access them.</p>
+
+      <div class="resume-step-card">
+        <h3><span class="step-badge">1</span> Check Your Email</h3>
+        <p>Every career application sends an email to <code>caswastikjain11@gmail.com</code> with the candidate's name, phone, email, position, qualification, message, and a download link for the uploaded resume file. Check your Gmail inbox (and Spam folder for the first submission).</p>
+      </div>
+
+      <div class="resume-step-card">
+        <h3><span class="step-badge">2</span> Formspree Dashboard (All Submissions in One Place)</h3>
+        <p>All career applications are stored in Formspree alongside your contact enquiries:</p>
+        <ul>
+          <li>Go to <a href="https://formspree.io" target="_blank" style="color:var(--violet);font-weight:600">formspree.io</a> and sign in with your Google account</li>
+          <li>Open the form named <code>xjgjbeqy</code></li>
+          <li>Each row shows the applicant's full details and a link to download their resume</li>
+          <li>Filter by submission type using the <code>_subject</code> field — career applications are labelled "Career Application"</li>
+          <li>Export all submissions to CSV for easy tracking</li>
+        </ul>
+      </div>
+
+      <div class="resume-step-card">
+        <h3><span class="step-badge">3</span> Auto-Save to Google Sheets (Optional)</h3>
+        <ul>
+          <li>In Formspree dashboard → your form → <strong>Integrations</strong> → <strong>Google Sheets</strong></li>
+          <li>Connect your Google account and select a spreadsheet</li>
+          <li>Every new application automatically creates a new row — you get a live spreadsheet of all applicants</li>
+        </ul>
+      </div>
+
+      <div class="resume-step-card">
+        <h3><span class="step-badge">4</span> Resume File Storage</h3>
+        <p>Uploaded PDF/DOC files are stored by Formspree and available as download links for 30 days on the free plan. For permanent storage, upgrade Formspree to the Pro plan, or ask candidates to also email resumes directly to <code>caswastikjain11@gmail.com</code>.</p>
+      </div>
+
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem">
+        <a href="https://formspree.io/forms" target="_blank" class="btn btn-primary">Open Formspree Dashboard ↗</a>
+        <a href="https://docs.google.com/spreadsheets" target="_blank" class="btn btn-outline">Google Sheets ↗</a>
+        <a href="mailto:caswastikjain11@gmail.com" class="btn btn-outline">Check Gmail ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: SETTINGS ══ -->
+  <div id="tabSettings" class="tab-pane">
+    <div class="admin-form-card">
+      <h3>Change Admin Credentials</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem">Update your username and password. Credentials are stored locally in this browser's session storage. For a production setup, replace with Firebase Auth.</p>
+      <div class="form-row-2">
+        <div><label>New Username</label><input type="text" id="newUser" placeholder="Leave blank to keep current"></div>
+        <div></div>
+      </div>
+      <div class="form-row-2">
+        <div><label>New Password</label><input type="password" id="newPwd" placeholder="Min 8 characters"></div>
+        <div><label>Confirm Password</label><input type="password" id="newPwd2" placeholder="Repeat password"></div>
+      </div>
+      <div class="admin-form-actions">
+        <button class="btn btn-primary" onclick="changeCredentials()">Update Credentials</button>
+      </div>
+    </div>
+
+    <div class="admin-form-card">
+      <h3>Firebase Configuration</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);line-height:1.7">Your Firebase project is configured in <code>app.js</code>. The current project ID is <strong>website-6bcb7</strong>. To update Firebase settings, edit the <code>firebaseConfig</code> object in <code>app.js</code>.</p>
+      <div style="margin-top:1rem;padding:1rem;background:var(--bg-light);border-radius:6px;font-size:.8rem;color:var(--text-muted)">
+        <strong>Firebase Storage</strong> is used for profile photos. Make sure Firebase Storage rules allow authenticated reads and writes. For public photo access, use:<br>
+        <code style="margin-top:.4rem;display:block">allow read: if true;<br>allow write: if request.auth != null;</code>
+      </div>
+    </div>
+
+    <div class="admin-form-card">
+      <h3>Formspree Configuration</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);line-height:1.7">Contact enquiries and career applications both use Formspree endpoint <code>xjgjbeqy</code>. To change the endpoint, update the <code>action</code> attribute in <code>contact.html</code> and <code>careers.html</code>.</p>
+    </div>
+  </div>
+
+</div><!-- /admin-wrap-inner -->
+</div><!-- /dashboard -->
+
+<script type="module">
+import './app.js';
+
+// ── Credentials (stored in localStorage) ────────
+const DEFAULT_USER = 'swastikjain';
+const DEFAULT_PASS = 'SJCAdmin@2025';
+
+function getCredentials() {
+  return {
+    user: localStorage.getItem('sjc_admin_user') || DEFAULT_USER,
+    pass: localStorage.getItem('sjc_admin_pass') || DEFAULT_PASS
+  };
+}
+
+window.doLogin = function() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  const creds = getCredentials();
+  if (u === creds.user && p === creds.pass) {
+    sessionStorage.setItem('sjc_admin', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    initDashboard();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+};
+
+window.doLogout = function() {
+  sessionStorage.removeItem('sjc_admin');
+  location.reload();
+};
+
+window.changeCredentials = function() {
+  const u  = document.getElementById('newUser').value.trim();
+  const p1 = document.getElementById('newPwd').value;
+  const p2 = document.getElementById('newPwd2').value;
+  if (!p1 && !u) return window.showToast('Enter a new username or password.', 'error');
+  if (p1 && p1.length < 8) return window.showToast('Password must be at least 8 characters.', 'error');
+  if (p1 && p1 !== p2) return window.showToast('Passwords do not match.', 'error');
+  if (u) localStorage.setItem('sjc_admin_user', u);
+  if (p1) localStorage.setItem('sjc_admin_pass', p1);
+  window.showToast('Credentials updated. You will need to login again.');
+  setTimeout(() => window.doLogout(), 2000);
+};
+
+// Auto-login check
+if (sessionStorage.getItem('sjc_admin') === '1') {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  window.addEventListener('load', initDashboard);
+}
+
+// Enter key on password
+document.getElementById('adminPass').addEventListener('keydown', e => { if(e.key==='Enter') window.doLogin(); });
+
+// ── Tab switching ────────────────────────────────
+window.showTab = function(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.a-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+};
+
+// ── Init ─────────────────────────────────────────
+async function initDashboard() {
+  document.getElementById('blogDate').value = new Date().toISOString().split('T')[0];
+  await loadBlogTable();
+  await loadAboutData();
+  await loadCurrentPhoto();
+}
+
+window.refreshAll = async function() {
+  await loadBlogTable();
+  await loadCurrentPhoto();
+  window.showToast('Data refreshed.');
+};
+
+// ── Articles ─────────────────────────────────────
+async function loadBlogTable() {
+  const articles = await window.getArticlesDB();
+  updateStats(articles);
+  const tbody = document.getElementById('blogTableBody');
+  if (!articles.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted)">No articles yet. Click "+ New Article" to create one.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = articles.map(a => `
+    <tr>
+      <td style="max-width:320px"><strong>${a.title}</strong><div style="font-size:.76rem;color:var(--text-light);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px">${a.summary}</div></td>
+      <td>${a.category}</td>
+      <td>${window.formatDate(a.date)}</td>
+      <td><span class="a-badge ${a.status==='published'?'pub':'draft'}">${a.status}</span></td>
+      <td>
+        <button class="a-action-btn" onclick="editArticle('${a.id}')">Edit</button>
+        <button class="a-action-btn ${a.status==='published'?'':'publish'}" onclick="toggleStatus('${a.id}')">${a.status==='published'?'Unpublish':'Publish'}</button>
+        <a href="article.html?id=${a.id}" target="_blank" class="a-action-btn" style="text-decoration:none">View ↗</a>
+      </td>
+    </tr>`).join('');
+}
+
+function updateStats(arts) {
+  const pub  = arts.filter(a => a.status === 'published').length;
+  const drft = arts.filter(a => a.status === 'draft').length;
+  const cats = new Set(arts.map(a => a.category)).size;
+  document.getElementById('adminStats').innerHTML = `
+    <div class="astat"><div class="astat-num">${pub}</div><div class="astat-label">Published</div></div>
+    <div class="astat"><div class="astat-num">${drft}</div><div class="astat-label">Drafts</div></div>
+    <div class="astat"><div class="astat-num">${cats}</div><div class="astat-label">Categories</div></div>
+    <div class="astat"><div class="astat-num">📎</div><div class="astat-label">Resumes → Email</div></div>`;
+}
+
+// Editor
+window.openNewEditor = function() {
+  document.getElementById('editId').value = '';
+  document.getElementById('blogTitle').value = '';
+  document.getElementById('blogSummary').value = '';
+  document.getElementById('blogBody').innerHTML = '';
+  document.getElementById('blogDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('blogCategory').value = 'GST';
+  document.getElementById('editorHeading').textContent = 'New Article';
+  document.getElementById('deleteArticleBtn').style.display = 'none';
+  document.getElementById('saveStatus').textContent = '';
+  const ed = document.getElementById('blogEditor');
+  ed.style.display = 'block';
+  ed.scrollIntoView({ behavior:'smooth', block:'start' });
+};
+
+window.editArticle = async function(id) {
+  const arts = await window.getArticlesDB();
+  const a = arts.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById('editId').value = id;
+  document.getElementById('blogTitle').value = a.title;
+  document.getElementById('blogSummary').value = a.summary;
+  document.getElementById('blogBody').innerHTML = a.body;
+  document.getElementById('blogDate').value = a.date;
+  document.getElementById('blogCategory').value = a.category;
+  document.getElementById('editorHeading').textContent = 'Edit Article';
+  document.getElementById('deleteArticleBtn').style.display = 'inline-flex';
+  const ed = document.getElementById('blogEditor');
+  ed.style.display = 'block';
+  ed.scrollIntoView({ behavior:'smooth', block:'start' });
+};
+
+window.closeEditor = function() {
+  document.getElementById('blogEditor').style.display = 'none';
+};
+
+window.saveArticle = async function(status) {
+  const title   = document.getElementById('blogTitle').value.trim();
+  const summary = document.getElementById('blogSummary').value.trim();
+  const body    = document.getElementById('blogBody').innerHTML.trim();
+  if (!title || !summary || !body) { window.showToast('Please fill in Title, Summary, and Body.','error'); return; }
+  const btn = document.getElementById('publishBtn');
+  const st  = document.getElementById('saveStatus');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Saving…'; st.textContent = '';
+  const editId = document.getElementById('editId').value;
+  let createdAt = new Date().toISOString();
+  if (editId) {
+    const arts = await window.getArticlesDB();
+    const existing = arts.find(a => a.id === editId);
+    if (existing) createdAt = existing.createdAt;
+  }
+  const art = {
+    id: editId || 'art_' + Date.now(),
+    title, summary, body, status,
+    category: document.getElementById('blogCategory').value,
+    date: document.getElementById('blogDate').value,
+    author: 'CA Swastik Jain',
+    createdAt
+  };
+  try {
+    await window.saveArticleDB(art);
+    window.showToast(status === 'published' ? 'Article published!' : 'Draft saved.');
+    window.closeEditor();
+    await loadBlogTable();
+  } catch { window.showToast('Save failed. Check Firebase configuration.', 'error'); }
+  finally { btn.disabled = false; btn.innerHTML = 'Save & Publish'; }
+};
+
+window.deleteCurrentArticle = async function() {
+  const id = document.getElementById('editId').value;
+  if (!id || !confirm('Delete this article permanently? This cannot be undone.')) return;
+  const btn = document.getElementById('deleteArticleBtn');
+  btn.disabled = true; btn.textContent = 'Deleting…';
+  try {
+    await window.deleteArticleDB(id);
+    window.showToast('Article deleted.');
+    window.closeEditor();
+    await loadBlogTable();
+  } catch { window.showToast('Delete failed.','error'); btn.disabled=false; btn.textContent='Delete Article'; }
+};
+
+window.toggleStatus = async function(id) {
+  const arts = await window.getArticlesDB();
+  const a = arts.find(x => x.id === id);
+  if (!a) return;
+  a.status = a.status === 'published' ? 'draft' : 'published';
+  await window.saveArticleDB(a);
+  window.showToast(`Article ${a.status === 'published' ? 'published' : 'unpublished'}.`);
+  await loadBlogTable();
+};
+
+// Rich editor
+window.fmt = function(cmd) { document.execCommand(cmd, false, null); document.getElementById('blogBody').focus(); };
+window.fmtBlock = function(tag) { document.execCommand('formatBlock', false, tag); document.getElementById('blogBody').focus(); };
+
+// ── ABOUT EDITOR ─────────────────────────────────
+async function loadAboutData() {
+  const data = await window.getAboutDB();
+  if (!data) return;
+  if (data.caName)       document.getElementById('aboutCaName').value = data.caName;
+  if (data.firmName)     document.getElementById('aboutFirmName').value = data.firmName;
+  if (data.bio)          document.getElementById('aboutBio').value = data.bio;
+  if (data.firmOverview) document.getElementById('aboutFirmOverview').value = data.firmOverview;
+}
+
+window.saveAbout = async function() {
+  const btn = document.getElementById('saveAboutBtn');
+  const st  = document.getElementById('aboutStatus');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Saving…'; st.textContent='';
+  const data = {
+    caName:       document.getElementById('aboutCaName').value.trim(),
+    firmName:     document.getElementById('aboutFirmName').value.trim(),
+    bio:          document.getElementById('aboutBio').value.trim(),
+    firmOverview: document.getElementById('aboutFirmOverview').value.trim(),
+    updatedAt:    new Date().toISOString()
+  };
+  try {
+    await window.saveAboutDB(data);
+    window.showToast('About page updated successfully!');
+    st.textContent = 'Saved at ' + new Date().toLocaleTimeString('en-IN');
+  } catch { window.showToast('Save failed. Check Firebase.','error'); }
+  finally { btn.disabled=false; btn.innerHTML='Save About Page'; }
+};
+
+// ── PROFILE PHOTO ─────────────────────────────────
+async function loadCurrentPhoto() {
+  const url = await window.getProfilePhotoURL();
+  if (url) {
+    const img = document.getElementById('photoCurrentImg');
+    const ph  = document.getElementById('photoPlaceholderSm');
+    img.src = url; img.style.display = 'block'; ph.style.display = 'none';
+    document.getElementById('photoCurrentLabel').textContent = 'Current profile photo';
+  }
+}
+
+window.previewPhoto = function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5*1024*1024) { window.showToast('File too large. Maximum 5MB.','error'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('photoPreview');
+    preview.src = e.target.result; preview.style.display = 'block';
+    document.getElementById('photoUploadIcon').style.display = 'none';
+    document.getElementById('photoFileName').textContent = '✓ ' + file.name;
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('uploadPhotoBtn').disabled = false;
+};
+
+window.uploadPhoto = async function() {
+  const inp = document.getElementById('photoInput');
+  const file = inp.files[0];
+  if (!file) { window.showToast('Please select a photo first.','error'); return; }
+  const btn = document.getElementById('uploadPhotoBtn');
+  const st  = document.getElementById('photoStatus');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Uploading…'; st.textContent = '';
+  try {
+    const url = await window.uploadProfilePhoto(file);
+    window.showToast('Profile photo uploaded and updated! ✓');
+    st.textContent = 'Uploaded at ' + new Date().toLocaleTimeString('en-IN');
+    // Update current display
+    const img = document.getElementById('photoCurrentImg');
+    const ph  = document.getElementById('photoPlaceholderSm');
+    img.src = url + '?t=' + Date.now(); img.style.display='block'; ph.style.display='none';
+    document.getElementById('photoCurrentLabel').textContent = 'Current profile photo ✓';
+  } catch (e) { window.showToast('Upload failed. Ensure Firebase Storage is enabled and rules allow writes.', 'error'); console.error(e); }
+  finally { btn.disabled=false; btn.innerHTML='Upload & Save Photo'; }
+};
+
+// Drag & drop on photo zone
+const pz = document.getElementById('photoUploadZone');
+pz.addEventListener('dragover', e => { e.preventDefault(); pz.classList.add('drag-over'); });
+pz.addEventListener('dragleave', () => pz.classList.remove('drag-over'));
+pz.addEventListener('drop', e => {
+  e.preventDefault(); pz.classList.remove('drag-over');
+  const inp = document.getElementById('photoInput');
+  if (e.dataTransfer.files.length) {
+    // Create a new DataTransfer to assign files
+    const dt = new DataTransfer();
+    dt.items.add(e.dataTransfer.files[0]);
+    inp.files = dt.files;
+    window.previewPhoto(inp);
+  }
+});
+</script>
+</body>
+</html>
