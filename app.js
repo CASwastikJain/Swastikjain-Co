@@ -362,3 +362,153 @@ window.closeModal = function() {
   if (overlay) { overlay.classList.remove('open'); document.body.style.overflow=''; }
 };
 document.addEventListener('keydown', e => { if(e.key==='Escape') window.closeModal(); });
+
+// ── GST Knowledge Page ───────────────────────────
+// Topic pillars group GST articles (field: gstTopic).
+// The judgment tracker reads the Firestore "judgments" collection.
+
+window.GST_TOPICS = {
+  itc:          { label: 'Input Tax Credit',      blurb: 'Eligibility, GSTR-2B matching, blocked credits, reversals and supplier-default disputes.' },
+  notices:      { label: 'Notices & SCN Replies', blurb: 'Scrutiny (ASMT-10), show cause notices (DRC-01 / DRC-01A) and how to respond to them.' },
+  appeals:      { label: 'Appeals & GSTAT',       blurb: 'First appeals before the Appellate Authority and second appeals before the GST Appellate Tribunal.' },
+  registration: { label: 'Registration',          blurb: 'New registration, queries, cancellation and revocation of cancelled registrations.' },
+  returns:      { label: 'Returns & Compliance',  blurb: 'GSTR-1, GSTR-3B, annual returns, e-invoicing, e-way bills and due dates.' }
+};
+
+window.escapeHTML = function(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+};
+
+window.safeLink = function(url) {
+  return /^https:\/\/[^\s"'<>]+$/i.test(String(url || '')) ? url : '';
+};
+
+window.getJudgmentsDB = async function() {
+  try {
+    const snap = await getDocs(collection(db, "judgments"));
+    const list = [];
+    snap.forEach(d => list.push(d.data()));
+    return list.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  } catch (e) {
+    console.error("Error fetching judgments: ", e);
+    return [];
+  }
+};
+
+window.saveJudgmentDB = async function(data) {
+  await setDoc(doc(db, "judgments", data.id), data);
+};
+
+window.deleteJudgmentDB = async function(id) {
+  await deleteDoc(doc(db, "judgments", id));
+};
+
+function gstArticleCard(art) {
+  return `
+    <div class="article-card">
+      <div class="article-card-cat">${window.escapeHTML((window.GST_TOPICS[art.gstTopic] || {}).label || art.category)}</div>
+      <h3>${window.escapeHTML(art.title)}</h3>
+      <p>${window.escapeHTML(art.summary)}</p>
+      <div class="article-card-meta">
+        <span>${window.formatDate(art.date)}</span>
+        <span>${window.escapeHTML(art.author)}</span>
+      </div>
+      <a href="article.html?id=${encodeURIComponent(art.id)}" class="article-card-link">Read Article →</a>
+    </div>`;
+}
+
+function judgmentCard(j) {
+  const topic = (window.GST_TOPICS[j.topic] || {}).label || 'GST';
+  const link = window.safeLink(j.sourceUrl);
+  return `
+    <div class="judgment-card">
+      <div class="judgment-meta">
+        <span class="judgment-topic">${window.escapeHTML(topic)}</span>
+        <span>${window.escapeHTML(j.court)}</span>
+        <span>${window.formatDate(j.date)}</span>
+      </div>
+      <h3>${window.escapeHTML(j.caseName)}</h3>
+      ${j.citation ? `<div class="judgment-citation">${window.escapeHTML(j.citation)}</div>` : ''}
+      <p><strong>Issue:</strong> ${window.escapeHTML(j.issue)}</p>
+      <p><strong>Held:</strong> ${window.escapeHTML(j.holding)}</p>
+      ${link ? `<a href="${window.escapeHTML(link)}" target="_blank" rel="noopener noreferrer" class="article-card-link">Read the judgment →</a>` : ''}
+    </div>`;
+}
+
+window.renderGstKnowledge = async function() {
+  const pillarsEl  = document.getElementById('gstPillars');
+  const articlesEl = document.getElementById('gstArticles');
+  const filterEl   = document.getElementById('gstArticleFilter');
+  const judgEl     = document.getElementById('gstJudgments');
+  const courtEl    = document.getElementById('judgmentCourt');
+  const topicEl    = document.getElementById('judgmentTopic');
+  const searchEl   = document.getElementById('judgmentSearch');
+  if (!articlesEl) return;
+
+  const [allArticles, allJudgments] = await Promise.all([window.getArticlesDB(), window.getJudgmentsDB()]);
+  const gstArticles = allArticles.filter(a => a.status !== 'draft' && (a.category === 'GST' || a.gstTopic));
+  const judgments   = allJudgments.filter(j => j.status === 'published');
+
+  // Pillars with live article counts
+  if (pillarsEl) {
+    pillarsEl.innerHTML = Object.entries(window.GST_TOPICS).map(([key, t], i) => {
+      const n = gstArticles.filter(a => a.gstTopic === key).length;
+      return `<button class="gst-pillar" style="--i:${i}" data-topic="${key}">
+        <h3>${t.label}</h3>
+        <p>${t.blurb}</p>
+        <span class="gst-pillar-count">${n} article${n === 1 ? '' : 's'}</span>
+      </button>`;
+    }).join('');
+  }
+
+  // Article list with topic filter
+  function showArticles(topic) {
+    const list = topic === 'all' ? gstArticles : gstArticles.filter(a => a.gstTopic === topic);
+    articlesEl.innerHTML = list.length
+      ? list.map(gstArticleCard).join('')
+      : '<div class="article-placeholder" style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted);">No articles on this topic yet.</div>';
+    if (filterEl) filterEl.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.topic === topic));
+  }
+  if (filterEl) {
+    filterEl.innerHTML = [['all', 'All GST'], ...Object.entries(window.GST_TOPICS).map(([k, t]) => [k, t.label])]
+      .map(([k, l]) => `<button class="filter-btn" data-topic="${k}">${l}</button>`).join('');
+    filterEl.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => showArticles(b.dataset.topic)));
+  }
+  showArticles('all');
+
+  if (pillarsEl) {
+    pillarsEl.querySelectorAll('.gst-pillar').forEach(p => p.addEventListener('click', () => {
+      showArticles(p.dataset.topic);
+      document.getElementById('gst-articles').scrollIntoView({ behavior: 'smooth' });
+    }));
+  }
+
+  // Judgment tracker
+  if (!judgEl) return;
+  if (courtEl) {
+    const courts = [...new Set(judgments.map(j => j.court).filter(Boolean))].sort();
+    courtEl.innerHTML = '<option value="all">All courts</option>' +
+      courts.map(c => `<option value="${window.escapeHTML(c)}">${window.escapeHTML(c)}</option>`).join('');
+  }
+  if (topicEl) {
+    topicEl.innerHTML = '<option value="all">All topics</option>' +
+      Object.entries(window.GST_TOPICS).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('');
+  }
+  function showJudgments() {
+    const court = courtEl ? courtEl.value : 'all';
+    const topic = topicEl ? topicEl.value : 'all';
+    const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    const list = judgments.filter(j =>
+      (court === 'all' || j.court === court) &&
+      (topic === 'all' || j.topic === topic) &&
+      (!q || [j.caseName, j.citation, j.issue, j.holding].join(' ').toLowerCase().includes(q)));
+    judgEl.innerHTML = list.length
+      ? list.map(judgmentCard).join('')
+      : `<div class="article-placeholder" style="text-align:center;padding:3rem;color:var(--text-muted);">${judgments.length ? 'No judgments match these filters.' : 'Judgment summaries will appear here soon.'}</div>`;
+  }
+  [courtEl, topicEl].forEach(el => el && el.addEventListener('change', showJudgments));
+  if (searchEl) searchEl.addEventListener('input', showJudgments);
+  showJudgments();
+};

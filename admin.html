@@ -35,6 +35,10 @@ body{background:#f4f3f0}
 .a-tab{padding:.65rem 1.3rem;border:none;background:none;cursor:pointer;font-family:var(--sans);font-size:.79rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;flex-shrink:0}
 .a-tab.active{color:var(--violet);border-bottom-color:var(--violet)}
 .tab-pane{display:none}.tab-pane.active{display:block}
+.admin-form-card textarea{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border);background:#fafafa;font-family:var(--sans);font-size:.92rem;color:var(--navy);border-radius:var(--r);box-sizing:border-box;margin-bottom:1.2rem;resize:vertical}
+.admin-form-card textarea:focus{outline:none;border-color:var(--violet);background:#fff}
+.j-check{display:flex;gap:.6rem;align-items:flex-start;font-size:.86rem;color:var(--text-body);margin:.2rem 0 1.2rem;text-transform:none!important;letter-spacing:0!important;font-weight:500!important}
+.j-check input{width:auto!important;margin:.25rem 0 0!important}
 /* Form card */
 .admin-form-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:2rem;margin-bottom:1.5rem}
 .admin-form-card h3{font-family:var(--serif);font-size:1.3rem;color:var(--navy);margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
@@ -161,6 +165,7 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
     <button class="a-tab active" onclick="showTab('tabArticles',this)">📝 Articles</button>
     <button class="a-tab" onclick="showTab('tabAbout',this)">👤 About & Profile</button>
     <button class="a-tab" onclick="showTab('tabPhoto',this)">📷 Profile Photo</button>
+    <button class="a-tab" onclick="showTab('tabJudgments',this)">⚖ GST Judgments</button>
     <button class="a-tab" onclick="showTab('tabResumes',this)">📎 Resume Inbox</button>
     <button class="a-tab" onclick="showTab('tabSettings',this)">⚙ Settings</button>
   </div>
@@ -194,6 +199,17 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
         </div>
         <div><label>Publication Date</label><input type="date" id="blogDate"></div>
       </div>
+      <div>
+        <label>GST Knowledge topic <span style="font-size:.7rem;color:var(--text-light);text-transform:none;letter-spacing:0">— shows a GST article under this topic on the GST Knowledge page</span></label>
+        <select id="blogGstTopic">
+          <option value="">None</option>
+          <option value="itc">Input Tax Credit</option>
+          <option value="notices">Notices &amp; SCN Replies</option>
+          <option value="appeals">Appeals &amp; GSTAT</option>
+          <option value="registration">Registration</option>
+          <option value="returns">Returns &amp; Compliance</option>
+        </select>
+      </div>
       <div style="margin-bottom:1.2rem"><label>Summary / Excerpt *</label><input type="text" id="blogSummary" placeholder="A concise one-line summary shown on listing pages and home page"></div>
       <div style="margin-bottom:1.2rem">
         <label>Article Body * <span style="font-size:.7rem;color:var(--text-light);text-transform:none;letter-spacing:0">— select text then click a format button</span></label>
@@ -217,6 +233,59 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
         <button class="btn btn-outline" onclick="closeEditor()">Cancel</button>
         <button class="btn-danger" id="deleteArticleBtn" onclick="deleteCurrentArticle()" style="display:none">Delete Article</button>
         <span id="saveStatus" style="font-size:.78rem;color:var(--text-muted)"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: GST JUDGMENTS ══ -->
+  <div id="tabJudgments" class="tab-pane">
+    <div class="admin-panel-head">
+      <h3>GST Judgment Tracker</h3>
+      <button class="btn btn-primary" style="font-size:.78rem;padding:.6rem 1.3rem" onclick="openJudgmentEditor()">+ New Judgment</button>
+    </div>
+    <p style="font-size:.84rem;color:var(--text-muted);margin-bottom:1.2rem">Published entries appear on the GST Knowledge page. An entry can be published only after you tick that you have checked the citation against the original judgment.</p>
+    <table class="admin-table">
+      <thead><tr><th>Case</th><th>Court</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="judgmentTableBody"><tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted)">Loading…</td></tr></tbody>
+    </table>
+
+    <div class="admin-form-card" id="judgmentEditor" style="display:none;margin-top:2rem">
+      <h3 id="judgmentEditorHeading">New Judgment</h3>
+      <input type="hidden" id="judgmentEditId">
+      <div><label>Case name *</label><input type="text" id="jCaseName" placeholder="e.g. ABC Traders v. Union of India"></div>
+      <div class="form-row-3">
+        <div>
+          <label>Court / forum *</label>
+          <input type="text" id="jCourt" list="jCourtList" placeholder="e.g. Madhya Pradesh High Court">
+          <datalist id="jCourtList">
+            <option value="Supreme Court"></option>
+            <option value="Madhya Pradesh High Court"></option>
+            <option value="GSTAT"></option>
+            <option value="Appellate Authority"></option>
+          </datalist>
+        </div>
+        <div><label>Date of judgment *</label><input type="date" id="jDate"></div>
+        <div>
+          <label>Topic</label>
+          <select id="jTopic">
+            <option value="itc">Input Tax Credit</option>
+            <option value="notices">Notices &amp; SCN Replies</option>
+            <option value="appeals">Appeals &amp; GSTAT</option>
+            <option value="registration">Registration</option>
+            <option value="returns">Returns &amp; Compliance</option>
+          </select>
+        </div>
+      </div>
+      <div><label>Citation</label><input type="text" id="jCitation" placeholder="Case number / reported citation"></div>
+      <div><label>Issue *</label><textarea id="jIssue" rows="2" placeholder="The question the court decided, in one or two lines"></textarea></div>
+      <div><label>Held *</label><textarea id="jHolding" rows="3" placeholder="What the court held, in plain words"></textarea></div>
+      <div><label>Link to the judgment (https only)</label><input type="url" id="jSourceUrl" placeholder="https://…"></div>
+      <label class="j-check"><input type="checkbox" id="jVerified"><span>I have checked the case name, court, date and citation against the original judgment, and it has not been overruled.</span></label>
+      <div class="admin-form-actions">
+        <button class="btn btn-primary" onclick="saveJudgment('published')" id="judgmentPublishBtn">Save & Publish</button>
+        <button class="btn btn-outline" onclick="saveJudgment('draft')">Save as Draft</button>
+        <button class="btn btn-outline" onclick="closeJudgmentEditor()">Cancel</button>
+        <button class="btn-danger" id="deleteJudgmentBtn" onclick="deleteCurrentJudgment()" style="display:none">Delete</button>
       </div>
     </div>
   </div>
@@ -445,6 +514,7 @@ window.showTab = function(id, btn) {
 async function initDashboard() {
   document.getElementById('blogDate').value = new Date().toISOString().split('T')[0];
   await loadBlogTable();
+  await loadJudgmentTable();
   await loadAboutData();
   await loadCurrentPhoto();
 }
@@ -453,6 +523,95 @@ window.refreshAll = async function() {
   await loadBlogTable();
   await loadCurrentPhoto();
   window.showToast('Data refreshed.');
+};
+
+// ── GST judgment tracker (Firestore "judgments") ──
+const J_FIELDS = { caseName:'jCaseName', court:'jCourt', date:'jDate', topic:'jTopic', citation:'jCitation', issue:'jIssue', holding:'jHolding', sourceUrl:'jSourceUrl' };
+
+async function loadJudgmentTable() {
+  const tbody = document.getElementById('judgmentTableBody');
+  if (!tbody) return;
+  const list = await window.getJudgmentsDB();
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted)">No judgments yet. Click "+ New Judgment" to add one.</td></tr>';
+    return;
+  }
+  const e = window.escapeHTML;
+  tbody.innerHTML = list.map(j => `
+    <tr>
+      <td style="max-width:320px"><strong>${e(j.caseName)}</strong><div style="font-size:.76rem;color:var(--text-light);margin-top:.15rem">${e(j.citation)}</div></td>
+      <td>${e(j.court)}</td>
+      <td>${window.formatDate(j.date)}</td>
+      <td><span class="a-badge ${j.status==='published'?'pub':'draft'}">${e(j.status)}</span></td>
+      <td><button class="a-action-btn" onclick="editJudgment('${e(j.id)}')">Edit</button></td>
+    </tr>`).join('');
+}
+window.loadJudgmentTable = loadJudgmentTable;
+
+window.openJudgmentEditor = function() {
+  document.getElementById('judgmentEditId').value = '';
+  Object.values(J_FIELDS).forEach(id => document.getElementById(id).value = '');
+  document.getElementById('jTopic').value = 'itc';
+  document.getElementById('jVerified').checked = false;
+  document.getElementById('judgmentEditorHeading').textContent = 'New Judgment';
+  document.getElementById('deleteJudgmentBtn').style.display = 'none';
+  const ed = document.getElementById('judgmentEditor');
+  ed.style.display = 'block';
+  ed.scrollIntoView({ behavior:'smooth', block:'start' });
+};
+
+window.editJudgment = async function(id) {
+  const j = (await window.getJudgmentsDB()).find(x => x.id === id);
+  if (!j) return;
+  document.getElementById('judgmentEditId').value = id;
+  Object.entries(J_FIELDS).forEach(([k, el]) => document.getElementById(el).value = j[k] || '');
+  document.getElementById('jVerified').checked = !!j.verified;
+  document.getElementById('judgmentEditorHeading').textContent = 'Edit Judgment';
+  document.getElementById('deleteJudgmentBtn').style.display = 'inline-flex';
+  const ed = document.getElementById('judgmentEditor');
+  ed.style.display = 'block';
+  ed.scrollIntoView({ behavior:'smooth', block:'start' });
+};
+
+window.closeJudgmentEditor = function() {
+  document.getElementById('judgmentEditor').style.display = 'none';
+};
+
+window.saveJudgment = async function(status) {
+  const data = {};
+  Object.entries(J_FIELDS).forEach(([k, el]) => data[k] = document.getElementById(el).value.trim());
+  if (!data.caseName || !data.court || !data.date || !data.issue || !data.holding) {
+    window.showToast('Please fill in Case name, Court, Date, Issue and Held.', 'error'); return;
+  }
+  if (data.sourceUrl && !window.safeLink(data.sourceUrl)) {
+    window.showToast('The judgment link must start with https://', 'error'); return;
+  }
+  const verified = document.getElementById('jVerified').checked;
+  if (status === 'published' && !verified) {
+    window.showToast('Tick the citation-checked box before publishing.', 'error'); return;
+  }
+  const editId = document.getElementById('judgmentEditId').value;
+  const now = new Date().toISOString();
+  let createdAt = now;
+  if (editId) {
+    const existing = (await window.getJudgmentsDB()).find(x => x.id === editId);
+    if (existing && existing.createdAt) createdAt = existing.createdAt;
+  }
+  try {
+    await window.saveJudgmentDB({ ...data, id: editId || 'jdg_' + Date.now(), status, verified, createdAt, updatedAt: now });
+    window.showToast(status === 'published' ? 'Judgment published!' : 'Draft saved.');
+    window.closeJudgmentEditor();
+    await loadJudgmentTable();
+  } catch { window.showToast('Save failed. Your Firebase rules may not allow the "judgments" collection yet.', 'error'); }
+};
+
+window.deleteCurrentJudgment = async function() {
+  const id = document.getElementById('judgmentEditId').value;
+  if (!id || !confirm('Delete this judgment? This cannot be undone.')) return;
+  await window.deleteJudgmentDB(id);
+  window.showToast('Judgment deleted.');
+  window.closeJudgmentEditor();
+  await loadJudgmentTable();
 };
 
 // ── Articles ─────────────────────────────────────
@@ -497,6 +656,7 @@ window.openNewEditor = function() {
   document.getElementById('blogBody').innerHTML = '';
   document.getElementById('blogDate').value = new Date().toISOString().split('T')[0];
   document.getElementById('blogCategory').value = 'GST';
+  document.getElementById('blogGstTopic').value = '';
   document.getElementById('editorHeading').textContent = 'New Article';
   document.getElementById('deleteArticleBtn').style.display = 'none';
   document.getElementById('saveStatus').textContent = '';
@@ -515,6 +675,7 @@ window.editArticle = async function(id) {
   document.getElementById('blogBody').innerHTML = a.body;
   document.getElementById('blogDate').value = a.date;
   document.getElementById('blogCategory').value = a.category;
+  document.getElementById('blogGstTopic').value = a.gstTopic || '';
   document.getElementById('editorHeading').textContent = 'Edit Article';
   document.getElementById('deleteArticleBtn').style.display = 'inline-flex';
   const ed = document.getElementById('blogEditor');
@@ -545,6 +706,7 @@ window.saveArticle = async function(status) {
     id: editId || 'art_' + Date.now(),
     title, summary, body, status,
     category: document.getElementById('blogCategory').value,
+    gstTopic: document.getElementById('blogGstTopic').value,
     date: document.getElementById('blogDate').value,
     author: 'CA Swastik Jain',
     createdAt

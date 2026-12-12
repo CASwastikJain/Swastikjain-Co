@@ -490,3 +490,28 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
   .modal-box{padding:2rem 1.5rem}
   .admin-stats-row{grid-template-columns:1fr}
 }
+
+/* ── GST Knowledge Page ───────────────────────── */
+.gst-alt{background:var(--bg-warm)}
+.gst-jump{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.8rem}
+.gst-jump a{color:#fff;font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.5rem 1.1rem;border:1px solid rgba(255,255,255,.35);border-radius:100px;transition:all .2s}
+.gst-jump a:hover{background:var(--violet);border-color:var(--violet)}
+.gst-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.gst-pillar{background:#fff;border:1px solid var(--border);border-radius:8px;padding:1.8rem 1.6rem;text-align:left;cursor:pointer;font-family:var(--sans);color:var(--text-body);display:flex;flex-direction:column;gap:.7rem;transition:all .3s;animation:fadeUp .6s calc(var(--i) * .08s) ease both}
+.gst-pillar h3{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--navy);line-height:1.3}
+.gst-pillar p{font-size:.85rem;color:var(--text-muted);line-height:1.6;flex:1}
+.gst-pillar-count{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.gst-pillar:hover{border-color:var(--violet);box-shadow:var(--sh-md);transform:translateY(-3px)}
+.judgment-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.75rem;margin-bottom:2rem}
+.judgment-filters input,.judgment-filters select{padding:.8rem 1rem;border:1px solid var(--border);border-radius:var(--r);font-size:.88rem;background:#fff;color:var(--text-main)}
+.judgment-filters input:focus,.judgment-filters select:focus{outline:none;border-color:var(--violet)}
+.judgment-list{display:grid;gap:1.2rem}
+.judgment-card{background:#fff;border:1px solid var(--border);border-left:3px solid var(--violet);border-radius:8px;padding:1.7rem 2rem}
+.judgment-card h3{font-family:var(--serif);font-size:1.3rem;font-weight:700;color:var(--navy);margin:.5rem 0 .25rem;line-height:1.3}
+.judgment-card p{font-size:.9rem;line-height:1.65;color:var(--text-body);margin-top:.6rem}
+.judgment-card p strong{color:var(--navy)}
+.judgment-meta{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.76rem;color:var(--text-muted)}
+.judgment-topic{color:var(--violet);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.judgment-citation{font-size:.84rem;color:var(--text-muted);font-style:italic}
+@media(min-width:769px) and (max-width:1180px){.nav-links{gap:1.1rem}}
+@media(max-width:768px){.judgment-filters{grid-template-columns:1fr}.judgment-card{padding:1.4rem 1.2rem}}
