@@ -515,3 +515,11 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
 .judgment-citation{font-size:.84rem;color:var(--text-muted);font-style:italic}
 @media(min-width:769px) and (max-width:1180px){.nav-links{gap:1.1rem}}
 @media(max-width:768px){.judgment-filters{grid-template-columns:1fr}.judgment-card{padding:1.4rem 1.2rem}}
+
+/* ── Client list (ICAI 2026: names only, with permission) ── */
+.client-list{list-style:none;padding:0;margin:2rem auto 0;max-width:900px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem}
+.client-list li{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:1rem 1.2rem;font-weight:600;text-align:center}
+.client-list li span{display:block;font-weight:400;font-size:.82rem;color:var(--text-muted);margin-top:.25rem}
+.client-note{text-align:center;margin-top:1.5rem;font-size:.78rem;color:var(--text-light);font-style:italic}
+.clients-section[hidden]{display:none}
+.stats-bar .stat-num{font-size:clamp(1.5rem,2.6vw,2.2rem);white-space:nowrap}
