@@ -533,5 +533,5 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
 
 /* ── About: firm facts ── */
 .firm-facts{list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:.5rem}
-.firm-facts li{font-size:.9rem;color:var(--text);display:flex;gap:.8rem}
-.firm-facts li span{min-width:170px;color:var(--text-muted)}
+.firm-facts li{font-size:.9rem;color:var(--text-main);font-weight:600;display:flex;gap:.8rem}
+.firm-facts li span{min-width:170px;color:var(--text-muted);font-weight:400}
