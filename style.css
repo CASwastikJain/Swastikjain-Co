@@ -32,7 +32,7 @@
   --text-light:   #959cab;
 
   /* Type */
-  --serif:  'Playfair Display', Georgia, serif;
+  --serif:  'Source Serif 4', 'Playfair Display', Georgia, serif; /* Source Serif 4 is loaded for the "&" sign only */
   --sans:   'Plus Jakarta Sans', system-ui, sans-serif;
 
   /* Layout */
