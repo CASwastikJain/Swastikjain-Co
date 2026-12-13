@@ -38,101 +38,68 @@
   <div class="container">
     <span class="eyebrow" style="color:rgba(91,53,160,.85)">Join the Team</span>
     <h1 class="page-title">Careers at Swastik Jain & Co.</h1>
-    <p class="page-sub">We invite applications from motivated individuals who want to build a meaningful career in taxation, audit, and compliance.</p>
+    <p class="page-sub">For people who want to build a career in taxation, audit and compliance.</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="container careers-grid">
-
-    <!-- Open Positions -->
-    <div>
+  <div class="container">
+    <!-- Shown when hiring is switched off in the admin page (default) -->
+    <div id="careersClosed" class="careers-closed">
       <span class="eyebrow">Current Openings</span>
-      <h2 class="section-title" style="font-size:1.8rem">Open Positions</h2>
-      <div class="position-card">
-        <div>
-          <div class="pos-title">Article Assistant (CA Articleship)</div>
-          <div class="pos-desc">Exposure to GST, income tax, audit, and regulatory compliance across a varied client base.</div>
-        </div>
-        <span class="tag-open">Open</span>
-      </div>
-      <div class="position-card">
-        <div>
-          <div class="pos-title">CA Intern / Semi-Qualified CA</div>
-          <div class="pos-desc">Assist in tax computation, return filing, and client coordination. Requires CA Inter or Final cleared.</div>
-        </div>
-        <span class="tag-open">Open</span>
-      </div>
-      <div class="position-card">
-        <div>
-          <div class="pos-title">Tax Associate</div>
-          <div class="pos-desc">GST and income tax compliance, return preparation, and advisory support. B.Com / M.Com preferred.</div>
-        </div>
-        <span class="tag-open">Open</span>
-      </div>
-      <div class="position-card">
-        <div>
-          <div class="pos-title">Accounts Executive</div>
-          <div class="pos-desc">Bookkeeping, ledger maintenance, bank reconciliation and MIS reporting. Tally experience required.</div>
-        </div>
-        <span class="tag-open">Open</span>
-      </div>
-      <div class="info-note">
-        <strong style="color:var(--violet);display:block;margin-bottom:.3rem">Equal Opportunity</strong>
-        All applications are reviewed on merit. Information submitted is kept strictly confidential and used solely for recruitment purposes. Swastik Jain & Co. is an equal opportunity firm.
-      </div>
+      <h2 class="section-title" style="font-size:1.8rem">We're not hiring right now</h2>
+      <p>We don't have any open positions at the moment. If you'd like to be considered when we do, email your resume to <a href="mailto:caswastikjain11@gmail.com">caswastikjain11@gmail.com</a> with the role you're interested in, and we'll keep it on file.</p>
     </div>
 
-    <!-- Application Form -->
-    <div>
-      <div class="form-card">
-        <h2>Submit Your Application</h2>
-        <p>Fill in your details and upload your resume. We'll be in touch if there's a suitable opening.</p>
-
-        <div id="careerSuccess" class="form-success" style="display:none">
-          <div class="success-ico">✓</div>
-          <h3>Application Received!</h3>
-          <p>Thank you for applying. We will review your profile and be in touch if there is a suitable opportunity.</p>
+    <!-- Shown when hiring is switched on in the admin page -->
+    <div id="careersOpen" class="careers-grid" hidden>
+      <div>
+        <span class="eyebrow">Current Openings</span>
+        <h2 class="section-title" style="font-size:1.8rem">Open Positions</h2>
+        <div id="openingsList"></div>
+        <div class="info-note">
+          <strong style="color:var(--violet);display:block;margin-bottom:.3rem">Equal Opportunity</strong>
+          All applications are reviewed on merit. Information submitted is kept strictly confidential and used solely for recruitment purposes. Swastik Jain & Co. is an equal opportunity firm.
         </div>
-
-        <form id="careerForm" action="https://formspree.io/f/xjgjbeqy" method="POST" enctype="multipart/form-data">
-          <input type="hidden" name="_subject" value="Career Application – Swastik Jain & Co.">
-          <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" name="name" required placeholder="Your full name"></div>
-          <div class="form-row-2">
-            <div class="form-group"><label>Email <span class="req">*</span></label><input type="email" name="email" required placeholder="your@email.com"></div>
-            <div class="form-group"><label>Phone <span class="req">*</span></label><input type="tel" name="phone" required placeholder="+91 XXXXX XXXXX"></div>
+      </div>
+      <div>
+        <div class="form-card">
+          <h2>Submit Your Application</h2>
+          <p>Fill in your details and share a link to your resume. We'll be in touch if your profile suits the role.</p>
+          <div id="careerSuccess" class="form-success" style="display:none">
+            <div class="success-ico">✓</div>
+            <h3>Application Received!</h3>
+            <p>Thank you for applying. We will review your profile and be in touch if there is a suitable opportunity.</p>
           </div>
-          <div class="form-group">
-            <label>Position Applied For <span class="req">*</span></label>
-            <select name="position" required>
-              <option value="">— Select Position —</option>
-              <option>Article Assistant (CA Articleship)</option>
-              <option>CA Intern / Semi-Qualified CA</option>
-              <option>Tax Associate</option>
-              <option>Accounts Executive</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-group"><label>Qualification</label><input type="text" name="qualification" placeholder="e.g. B.Com, CA Inter, CA Final, M.Com"></div>
-          <div class="form-group">
-            <label>Resume / CV <span class="req">*</span> <span style="font-size:.7rem;color:var(--text-light);text-transform:none;letter-spacing:0">(PDF, DOC – max 5MB)</span></label>
-            <div class="file-drop" id="fileDropArea">
-              <input type="file" name="resume" id="resumeInput" accept=".pdf,.doc,.docx" required>
-              <div class="file-drop-icon">📎</div>
-              <div class="file-drop-text"><strong>Click to upload</strong> or drag &amp; drop<br><span style="font-size:.76rem">PDF or Word · Max 5 MB</span></div>
-              <div class="file-name" id="fileName"></div>
+          <form id="careerForm" action="https://formspree.io/f/xjgjbeqy" method="POST">
+            <input type="hidden" name="_subject" value="Career Application – Swastik Jain & Co.">
+            <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" name="name" required placeholder="Your full name"></div>
+            <div class="form-row-2">
+              <div class="form-group"><label>Email <span class="req">*</span></label><input type="email" name="email" required placeholder="your@email.com"></div>
+              <div class="form-group"><label>Phone <span class="req">*</span></label><input type="tel" name="phone" required placeholder="+91 XXXXX XXXXX"></div>
             </div>
-          </div>
-          <div class="form-group"><label>Brief Message (Optional)</label><textarea name="message" rows="3" placeholder="Any additional information you'd like to share…"></textarea></div>
-          <div class="form-note">By submitting this application, you consent to Swastik Jain & Co. storing and processing your personal data for recruitment purposes only.</div>
-          <button type="submit" class="btn btn-primary btn-full btn-lg" id="careerSubmitBtn">Submit Application →</button>
-        </form>
+            <div class="form-group">
+              <label>Position Applied For <span class="req">*</span></label>
+              <select name="position" id="positionSelect" required>
+                <option value="">— Select Position —</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Qualification</label><input type="text" name="qualification" placeholder="e.g. B.Com, CA Inter, CA Final, M.Com"></div>
+            <div class="form-group">
+              <label>Resume Link <span class="req">*</span></label>
+              <input type="url" name="resume_link" required placeholder="https://drive.google.com/…" pattern="https://.*">
+              <div class="field-hint">Upload your resume to Google Drive (or similar), set sharing to "Anyone with the link can view", and paste the link here.</div>
+            </div>
+            <div class="form-group"><label>Brief Message (Optional)</label><textarea name="message" rows="3" placeholder="Any additional information you'd like to share…"></textarea></div>
+            <div class="form-note">By submitting this application, you consent to Swastik Jain & Co. storing and processing your personal data for recruitment purposes only.</div>
+            <button type="submit" class="btn btn-primary btn-full btn-lg" id="careerSubmitBtn">Submit Application →</button>
+          </form>
+        </div>
       </div>
     </div>
-
   </div>
 </section>
-
 <footer class="footer">
   <div class="container">
     <div class="footer-grid">
@@ -159,23 +126,7 @@
 
 <script type="module">
 import './app.js';
-// File name display
-document.getElementById('resumeInput').addEventListener('change', function() {
-  const f = this.files[0];
-  document.getElementById('fileName').textContent = f ? '✓ ' + f.name : '';
-});
-// Drag & drop
-const area = document.getElementById('fileDropArea');
-area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('drag-over'); });
-area.addEventListener('dragleave', () => area.classList.remove('drag-over'));
-area.addEventListener('drop', e => {
-  e.preventDefault(); area.classList.remove('drag-over');
-  const inp = document.getElementById('resumeInput');
-  if (e.dataTransfer.files.length) {
-    inp.files = e.dataTransfer.files;
-    document.getElementById('fileName').textContent = '✓ ' + inp.files[0].name;
-  }
-});
+window.addEventListener('load', window.renderCareers);
 // Submit
 document.getElementById('careerForm').addEventListener('submit', async e => {
   e.preventDefault();

@@ -512,3 +512,39 @@ window.renderGstKnowledge = async function() {
   if (searchEl) searchEl.addEventListener('input', showJudgments);
   showJudgments();
 };
+
+
+// ── CAREERS (Firestore doc site/careers) ─────────
+// { hiring: boolean, openings: [{ title, desc }] }. Missing doc = not hiring.
+window.getCareersDB = async function() {
+  try {
+    const d = await getDoc(doc(db, "site", "careers"));
+    const data = d.exists() ? d.data() : {};
+    return { hiring: data.hiring === true, openings: Array.isArray(data.openings) ? data.openings : [] };
+  } catch (e) { console.error(e); return { hiring: false, openings: [] }; }
+};
+
+window.saveCareersDB = async function(data) {
+  await setDoc(doc(db, "site", "careers"), data);
+};
+
+window.renderCareers = async function() {
+  const closed = document.getElementById('careersClosed');
+  const open = document.getElementById('careersOpen');
+  if (!closed || !open) return;
+  const { hiring, openings } = await window.getCareersDB();
+  const list = openings.filter(o => o && o.title);
+  if (!hiring || !list.length) { closed.hidden = false; open.hidden = true; return; }
+  document.getElementById('openingsList').innerHTML = list.map(o => `
+      <div class="position-card">
+        <div>
+          <div class="pos-title">${window.escapeHTML(o.title)}</div>
+          ${o.desc ? `<div class="pos-desc">${window.escapeHTML(o.desc)}</div>` : ''}
+        </div>
+        <span class="tag-open">Open</span>
+      </div>`).join('');
+  const sel = document.getElementById('positionSelect');
+  sel.innerHTML = '<option value="">— Select Position —</option>' +
+    list.map(o => `<option>${window.escapeHTML(o.title)}</option>`).join('') + '<option>Other</option>';
+  closed.hidden = true; open.hidden = false;
+};

@@ -166,7 +166,7 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
     <button class="a-tab" onclick="showTab('tabAbout',this)">👤 About & Profile</button>
     <button class="a-tab" onclick="showTab('tabPhoto',this)">📷 Profile Photo</button>
     <button class="a-tab" onclick="showTab('tabJudgments',this)">⚖ GST Judgments</button>
-    <button class="a-tab" onclick="showTab('tabResumes',this)">📎 Resume Inbox</button>
+    <button class="a-tab" onclick="showTab('tabResumes',this)">💼 Careers</button>
     <button class="a-tab" onclick="showTab('tabSettings',this)">⚙ Settings</button>
   </div>
 
@@ -368,12 +368,23 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
   <!-- ══ TAB: RESUME INBOX ══ -->
   <div id="tabResumes" class="tab-pane">
     <div class="admin-form-card">
-      <h3>📎 Career Applications & Resumes</h3>
-      <p style="font-size:.86rem;color:var(--text-muted);margin-bottom:1.8rem">When candidates apply via the Careers page, their details and resume are sent to your email and stored in Formspree. Follow the steps below to access them.</p>
+      <h3>💼 Hiring Status &amp; Openings</h3>
+      <p style="font-size:.86rem;color:var(--text-muted);margin-bottom:1.2rem">When hiring is off, the Careers page says you're not hiring and invites resumes by email. When it's on, the openings below appear with the application form.</p>
+      <label class="j-check" style="margin-bottom:1.2rem"><input type="checkbox" id="careersHiring"><span><strong>We're hiring</strong> — show openings and the application form on the Careers page</span></label>
+      <div id="openingsEditor"></div>
+      <div class="admin-form-actions" style="margin-top:1rem">
+        <button class="btn btn-outline" onclick="addOpeningRow()">+ Add Opening</button>
+        <button class="btn btn-primary" onclick="saveCareers()">Save Careers Page</button>
+      </div>
+    </div>
+
+    <div class="admin-form-card" style="margin-top:2rem">
+      <h3>📎 Career Applications</h3>
+      <p style="font-size:.86rem;color:var(--text-muted);margin-bottom:1.8rem">When candidates apply via the Careers page, their details and a link to their resume are sent to your email and stored in Formspree. Follow the steps below to access them.</p>
 
       <div class="resume-step-card">
         <h3><span class="step-badge">1</span> Check Your Email</h3>
-        <p>Every career application sends an email to <code>caswastikjain11@gmail.com</code> with the candidate's name, phone, email, position, qualification, message, and a download link for the uploaded resume file. Check your Gmail inbox (and Spam folder for the first submission).</p>
+        <p>Every career application sends an email to <code>caswastikjain11@gmail.com</code> with the candidate's name, phone, email, position, qualification, message, and the link to their resume. Check your Gmail inbox (and Spam folder for the first submission).</p>
       </div>
 
       <div class="resume-step-card">
@@ -382,7 +393,7 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
         <ul>
           <li>Go to <a href="https://formspree.io" target="_blank" style="color:var(--violet);font-weight:600">formspree.io</a> and sign in with your Google account</li>
           <li>Open the form named <code>xjgjbeqy</code></li>
-          <li>Each row shows the applicant's full details and a link to download their resume</li>
+          <li>Each row shows the applicant's full details and the link to their resume</li>
           <li>Filter by submission type using the <code>_subject</code> field — career applications are labelled "Career Application"</li>
           <li>Export all submissions to CSV for easy tracking</li>
         </ul>
@@ -398,8 +409,8 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
       </div>
 
       <div class="resume-step-card">
-        <h3><span class="step-badge">4</span> Resume File Storage</h3>
-        <p>Uploaded PDF/DOC files are stored by Formspree and available as download links for 30 days on the free plan. For permanent storage, upgrade Formspree to the Pro plan, or ask candidates to also email resumes directly to <code>caswastikjain11@gmail.com</code>.</p>
+        <h3><span class="step-badge">4</span> Resume Links</h3>
+        <p>Applicants share their resume as a link (for example Google Drive) instead of uploading a file, because file uploads need a paid Formspree plan. If a link doesn't open, ask the candidate to change its sharing to "Anyone with the link can view" or to email the resume to <code>caswastikjain11@gmail.com</code>.</p>
       </div>
 
       <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem">
@@ -515,6 +526,7 @@ async function initDashboard() {
   document.getElementById('blogDate').value = new Date().toISOString().split('T')[0];
   await loadBlogTable();
   await loadJudgmentTable();
+  await loadCareersAdmin();
   await loadAboutData();
   await loadCurrentPhoto();
 }
@@ -523,6 +535,40 @@ window.refreshAll = async function() {
   await loadBlogTable();
   await loadCurrentPhoto();
   window.showToast('Data refreshed.');
+};
+
+// ── Careers page (Firestore site/careers) ──
+function openingRowHTML(o) {
+  const e = window.escapeHTML;
+  return `<div class="opening-row" style="display:grid;grid-template-columns:1fr 2fr auto;gap:.8rem;align-items:end;margin-bottom:.8rem">
+    <div><label>Position</label><input type="text" class="op-title" value="${e(o.title || '')}" placeholder="e.g. Article Assistant"></div>
+    <div><label>Short description</label><input type="text" class="op-desc" value="${e(o.desc || '')}" placeholder="What the role involves and who should apply"></div>
+    <button class="btn-danger" type="button" onclick="this.closest('.opening-row').remove()">Remove</button>
+  </div>`;
+}
+window.addOpeningRow = function(o = {}) {
+  document.getElementById('openingsEditor').insertAdjacentHTML('beforeend', openingRowHTML(o));
+};
+async function loadCareersAdmin() {
+  const box = document.getElementById('openingsEditor');
+  if (!box) return;
+  const data = await window.getCareersDB();
+  document.getElementById('careersHiring').checked = data.hiring;
+  box.innerHTML = '';
+  data.openings.forEach(o => window.addOpeningRow(o));
+  if (!data.openings.length) window.addOpeningRow();
+}
+window.saveCareers = async function() {
+  const openings = [...document.querySelectorAll('#openingsEditor .opening-row')].map(r => ({
+    title: r.querySelector('.op-title').value.trim(),
+    desc: r.querySelector('.op-desc').value.trim()
+  })).filter(o => o.title);
+  const hiring = document.getElementById('careersHiring').checked;
+  if (hiring && !openings.length) { window.showToast('Add at least one opening before switching hiring on.', 'error'); return; }
+  try {
+    await window.saveCareersDB({ hiring, openings, updatedAt: new Date().toISOString() });
+    window.showToast(hiring ? 'Careers page saved: hiring is ON.' : 'Careers page saved: hiring is OFF.');
+  } catch (e) { console.error(e); window.showToast('Could not save. Please try again.', 'error'); }
 };
 
 // ── GST judgment tracker (Firestore "judgments") ──
