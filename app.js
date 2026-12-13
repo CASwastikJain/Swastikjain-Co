@@ -215,7 +215,7 @@ window.SERVICE_DATA = {
   'income-tax': {
     cat: 'Direct Taxation',
     title: 'Income Tax Compliance & Advisory',
-    body: `<p>Whether you're a salaried individual, freelancer, business owner, or company — navigating income tax can be confusing and time-consuming. We handle the entire process for you, from computation to filing, so you never miss a deadline or pay more than required.</p>
+    body: `<p>Whether you're a salaried individual, freelancer, business owner, or company — navigating income tax can be confusing and time-consuming. We handle the entire process for you, from computation to filing, so your returns are filed accurately and on time.</p>
 <h3>Who is this for?</h3>
 <p>Individuals, HUFs, firms, LLPs, private and public companies, and any entity liable to income tax under the Income Tax Act, 1961.</p>
 <h3>What we handle</h3>
@@ -247,7 +247,7 @@ window.SERVICE_DATA = {
   'audit': {
     cat: 'Assurance',
     title: 'Audit & Assurance Services',
-    body: `<p>An audit is not just a statutory requirement — it's a health check for your business. Our audit process is thorough, document-led, and completed on schedule so your books are always bank-ready and investor-ready.</p>
+    body: `<p>An audit is not just a statutory requirement — it's a health check for your business. Our audit process is thorough, document-led, and completed on schedule so your books are ready for banks and investors.</p>
 <h3>What we handle</h3>
 <ul>
 <li>Statutory Audit under the Companies Act, 2013</li>
@@ -303,7 +303,7 @@ window.SERVICE_DATA = {
   'business-finance': {
     cat: 'Finance',
     title: 'Business Finance',
-    body: `<p>Getting a loan or credit facility requires the right documentation. We prepare everything banks need to see — so your application is strong, complete, and processed faster.</p>
+    body: `<p>Getting a loan or credit facility requires the right documentation. We prepare everything banks need to see — so your application is complete and well documented.</p>
 <h3>What we handle</h3>
 <ul>
 <li>Project report and CMA data preparation for bank loan applications</li>
