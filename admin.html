@@ -118,10 +118,11 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
     <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--navy));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.3rem;color:#fff;font-weight:700;margin:0 auto 1rem">SJ</div>
     <h1>Admin Panel</h1>
     <p class="login-sub">Swastik Jain & Co. — Restricted Access</p>
-    <input type="text" id="adminUser" placeholder="Username" autocomplete="username">
+    <input type="email" id="adminUser" placeholder="Email" autocomplete="username">
     <input type="password" id="adminPass" placeholder="Password" autocomplete="current-password">
     <div class="login-err" id="loginErr">Invalid credentials. Please try again.</div>
-    <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">Sign In</button>
+    <button class="btn btn-primary btn-full btn-lg" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <p style="margin-top:1rem;font-size:.8rem"><a href="#" onclick="resetPassword();return false" style="color:var(--violet)">Forgot password?</a></p>
     <p style="margin-top:1.5rem;font-size:.74rem;color:var(--text-light)">This page is not publicly linked. For access: caswastikjain11@gmail.com</p>
   </div>
 </div>
@@ -428,18 +429,10 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
   <!-- ══ TAB: SETTINGS ══ -->
   <div id="tabSettings" class="tab-pane">
     <div class="admin-form-card">
-      <h3>Change Admin Credentials</h3>
-      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem">Update your username and password. Credentials are stored locally in this browser's session storage. For a production setup, replace with Firebase Auth.</p>
-      <div class="form-row-2">
-        <div><label>New Username</label><input type="text" id="newUser" placeholder="Leave blank to keep current"></div>
-        <div></div>
-      </div>
-      <div class="form-row-2">
-        <div><label>New Password</label><input type="password" id="newPwd" placeholder="Min 8 characters"></div>
-        <div><label>Confirm Password</label><input type="password" id="newPwd2" placeholder="Repeat password"></div>
-      </div>
+      <h3>Admin Sign-in</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem">You are signed in as <strong id="signedInEmail"></strong>. Sign-in is handled by Firebase Authentication, so no password is stored in this website's code. To change your password, send yourself a reset email.</p>
       <div class="admin-form-actions">
-        <button class="btn btn-primary" onclick="changeCredentials()">Update Credentials</button>
+        <button class="btn btn-primary" onclick="resetPassword(true)">Send Password Reset Email</button>
       </div>
     </div>
 
@@ -464,55 +457,63 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
 <script type="module">
 import './app.js';
 
-// ── Credentials (stored in localStorage) ────────
-const DEFAULT_USER = 'swastikjain';
-const DEFAULT_PASS = 'SJCAdmin@2025';
+// ── Sign-in (Firebase Authentication) ──────────
+import { getApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 
-function getCredentials() {
-  return {
-    user: localStorage.getItem('sjc_admin_user') || DEFAULT_USER,
-    pass: localStorage.getItem('sjc_admin_pass') || DEFAULT_PASS
-  };
+const auth = getAuth(getApp());
+let dashboardStarted = false;
+
+function showLogin(msg) {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  const err = document.getElementById('loginErr');
+  if (msg) { err.textContent = msg; err.style.display = 'block'; }
 }
 
-window.doLogin = function() {
-  const u = document.getElementById('adminUser').value.trim();
-  const p = document.getElementById('adminPass').value;
-  const creds = getCredentials();
-  if (u === creds.user && p === creds.pass) {
-    sessionStorage.setItem('sjc_admin', '1');
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('dashboard').style.display = 'block';
-    initDashboard();
-  } else {
-    document.getElementById('loginErr').style.display = 'block';
+onAuthStateChanged(auth, user => {
+  if (!user) { showLogin(); return; }
+  document.getElementById('signedInEmail').textContent = user.email || '';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  if (!dashboardStarted) { dashboardStarted = true; initDashboard(); }
+});
+
+window.doLogin = async function() {
+  const email = document.getElementById('adminUser').value.trim();
+  const pass  = document.getElementById('adminPass').value;
+  const err   = document.getElementById('loginErr');
+  const btn   = document.getElementById('loginBtn');
+  err.style.display = 'none';
+  if (!email || !pass) { showLogin('Enter your email and password.'); return; }
+  btn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    document.getElementById('adminPass').value = '';
+  } catch (e) {
+    showLogin(e && e.code === 'auth/too-many-requests'
+      ? 'Too many attempts. Please wait a few minutes and try again.'
+      : 'Invalid credentials. Please try again.');
+  } finally {
+    btn.disabled = false;
   }
 };
 
-window.doLogout = function() {
-  sessionStorage.removeItem('sjc_admin');
+window.doLogout = async function() {
+  await signOut(auth);
   location.reload();
 };
 
-window.changeCredentials = function() {
-  const u  = document.getElementById('newUser').value.trim();
-  const p1 = document.getElementById('newPwd').value;
-  const p2 = document.getElementById('newPwd2').value;
-  if (!p1 && !u) return window.showToast('Enter a new username or password.', 'error');
-  if (p1 && p1.length < 8) return window.showToast('Password must be at least 8 characters.', 'error');
-  if (p1 && p1 !== p2) return window.showToast('Passwords do not match.', 'error');
-  if (u) localStorage.setItem('sjc_admin_user', u);
-  if (p1) localStorage.setItem('sjc_admin_pass', p1);
-  window.showToast('Credentials updated. You will need to login again.');
-  setTimeout(() => window.doLogout(), 2000);
+window.resetPassword = async function(signedIn) {
+  const email = signedIn ? (auth.currentUser && auth.currentUser.email)
+                         : document.getElementById('adminUser').value.trim();
+  if (!email) { showLogin('Enter your email above first, then click Forgot password.'); return; }
+  try { await sendPasswordResetEmail(auth, email); } catch (e) { /* same message either way */ }
+  const msg = 'If this email has an admin account, a reset link has been sent to it.';
+  if (signedIn) window.showToast(msg); else showLogin(msg);
 };
-
-// Auto-login check
-if (sessionStorage.getItem('sjc_admin') === '1') {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('dashboard').style.display = 'block';
-  window.addEventListener('load', initDashboard);
-}
 
 // Enter key on password
 document.getElementById('adminPass').addEventListener('keydown', e => { if(e.key==='Enter') window.doLogin(); });

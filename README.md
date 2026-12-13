@@ -14,7 +14,7 @@
 | `article.html` | Single article reader |
 | `careers.html` | Open positions + resume upload (Formspree) |
 | `contact.html` | Enquiry form + WhatsApp CTA + Google Maps |
-| `admin.html` | 🔐 Secret Admin Panel (password protected) |
+| `admin.html` | 🔐 Admin Panel (Firebase sign-in) |
 | `style.css` | All styles (Grant Thornton-inspired palette) |
 | `app.js` | Firebase logic — articles, about, photo upload |
 
@@ -76,10 +76,9 @@ service cloud.firestore {
 ## STEP 3 — Access Admin Panel
 
 1. Open: `https://yoursite.netlify.app/admin.html`
-2. **Default credentials:**
-   - Username: `swastikjain`
-   - Password: `SJCAdmin@2025`
-3. **Change credentials immediately** via Settings tab
+2. Sign in with the admin email and password set up in Firebase Authentication
+   (Firebase console → Authentication → Users). No password is kept in this code.
+3. Forgot it? Use **Forgot password?** on the sign-in screen to get a reset email.
 
 > The admin URL is not linked anywhere on the public site. Keep it private.
 
@@ -119,7 +118,7 @@ service cloud.firestore {
 - Optionally connect Formspree to Google Sheets for a live applicant tracker
 
 ### ⚙ Settings Tab
-- Change admin username and password
+- Shows who is signed in and sends a password reset email
 - Firebase and Formspree configuration notes
 
 ---
