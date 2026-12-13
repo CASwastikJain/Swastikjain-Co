@@ -26,7 +26,7 @@
   --bg-light:     #f4f3f1;
   --border:       #e4e2de;
   --border-dark:  #ccc9c3;
-  --text-main:    #0f1535;
+  --text-main:    #0f1d36;
   --text-body:    #3a4150;
   --text-muted:   #626b7a;
   --text-light:   #959cab;
@@ -500,7 +500,7 @@ code{background:var(--violet-light);color:var(--violet);padding:.12rem .4rem;bor
 .gst-alt{background:var(--bg-warm)}
 .gst-jump{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.8rem}
 .gst-jump a{color:#fff;font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.5rem 1.1rem;border:1px solid rgba(255,255,255,.35);border-radius:100px;transition:all .2s}
-.gst-jump a:hover{background:var(--violet);border-color:var(--violet)}
+.gst-jump a:hover{background:rgba(255,255,255,.1);border-color:var(--gold);color:var(--gold)}
 .gst-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
 .gst-pillar{background:#fff;border:1px solid var(--border);border-radius:8px;padding:1.8rem 1.6rem;text-align:left;cursor:pointer;font-family:var(--sans);color:var(--text-body);display:flex;flex-direction:column;gap:.7rem;transition:all .3s;animation:fadeUp .6s calc(var(--i) * .08s) ease both}
 .gst-pillar h3{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--navy);line-height:1.3}
